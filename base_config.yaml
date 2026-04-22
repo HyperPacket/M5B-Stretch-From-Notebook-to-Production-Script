@@ -1,0 +1,59 @@
+experiment_name: "base_task"
+output_dir: "results_tier3"
+data:
+  filepath: "data/telecom_churn.csv"
+  numeric_features:
+    - "tenure"
+    - "monthly_charges"
+    - "total_charges"
+    - "num_support_calls"
+    - "senior_citizen"
+    - "has_partner"
+    - "has_dependents"
+    - "contract_months"
+  target: "churned"
+  test_size: 0.2
+  random_state: 42
+cv:
+  n_splits: 5
+  random_state: 42
+models:
+  - name: "Dummy"
+    type: "DummyClassifier"
+    requires_scaling: false
+    params:
+      strategy: "most_frequent"
+  - name: "LR_default"
+    type: "LogisticRegression"
+    requires_scaling: true
+    params:
+      max_iter: 1000
+      random_state: 42
+  - name: "LR_balanced"
+    type: "LogisticRegression"
+    requires_scaling: true
+    params:
+      class_weight: "balanced"
+      max_iter: 1000
+      random_state: 42
+  - name: "DT_depth5"
+    type: "DecisionTreeClassifier"
+    requires_scaling: false
+    params:
+      max_depth: 5
+      random_state: 42
+  - name: "RF_default"
+    type: "RandomForestClassifier"
+    requires_scaling: false
+    params:
+      n_estimators: 100
+      max_depth: 10
+      random_state: 42
+  - name: "RF_balanced"
+    type: "RandomForestClassifier"
+    requires_scaling: false
+    params:
+      n_estimators: 100
+      max_depth: 10
+      class_weight: "balanced"
+      random_state: 42
