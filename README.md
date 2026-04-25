@@ -1,43 +1,65 @@
-# Integration 5B — Model Comparison & Decision Memo
+# Telecom Churn Model Comparison CLI
 
-Module 5 Week B Integration Task for AISPIRE Applied AI & ML Systems.
+A production-quality command-line script to compare churn prediction models, generate performance artifacts, and log experiment results.
 
-## Setup
+## Overview
+This repository contains `compare_models.py`, which is a refactored version of an exploratory machine learning pipeline converted into a production CLI tool. It compares 6 different model configurations using 5-fold stratified cross validation, generates precision-recall and calibration curves, and produces a complete comparison table alongside an execution log. 
+
+It handles data validation, structured logging, and robust artifact output generation.
+
+## Installation & Dependencies
+
+To run this pipeline, you need a Python environment with the following dependencies. You can install them using the provided `requirements.txt`:
 
 ```bash
 pip install -r requirements.txt
-git checkout -b integration-5b-model-comparison
 ```
 
-## Tasks
+*(Note: The main libraries required are `pandas`, `numpy`, `scikit-learn`, `matplotlib`, and `joblib`)*
 
-Complete the 9 functions in `model_comparison.py`. The tasks (described in the integration guide) build on each other:
+## Usage
 
-1. `load_and_preprocess` — Load dataset, select features, split 80/20 with stratification
-2. `define_models` — Define 6 model configurations as sklearn Pipelines (2×2 default/balanced + Dummy + DT)
-3. `run_cv_comparison` — 5-fold stratified CV on all models; compute mean ± std for 5 metrics
-4. `save_comparison_table` — Save results DataFrame to CSV
-5. `plot_pr_curves_top3` — PR curves for top 3 models on one plot
-6. `plot_calibration_top3` — Calibration curves for top 3 models
-7. `save_best_model` — Persist best model with `from joblib import dump`
-8. `log_experiment` — Log all model results with timestamps to CSV
-9. `find_tree_vs_linear_disagreement` — Find one sample where RF and LR disagree most
+The CLI script is built using `argparse` and accepts the following arguments:
 
-Run the full script: `python model_comparison.py`
-Run tests: `pytest tests/ -v`
+| Argument | Type | Description |
+| :--- | :--- | :--- |
+| `--data-path` | **Required** | Path to the input dataset (CSV) |
+| `--output-dir` | Optional | Directory where results and plots are saved (default: `./output`) |
+| `--n-folds` | Optional | Number of cross-validation folds (default: 5) |
+| `--random-seed` | Optional | Random seed for reproducibility (default: 42) |
+| `--dry-run` | Flag | Validates the data and prints the pipeline configuration without training any models |
 
-## Submission
+### Example Commands
 
-Your PR description must include:
+#### 1. Dry Run (Recommended before full training)
+Validates the input dataset, checks its shapes and class distributions, and outputs the pipeline configuration without performing the time-consuming model fitting phase.
 
-1. Model comparison table (all 6 models × 5 metrics)
-2. Decision memo (3–4 paragraphs recommending a model for Petra Telecom)
-3. Paste your PR URL into TalentLMS → Module 5 Week B → Integration Task to submit this assignment.
+```bash
+python compare_models.py --data-path data/telecom_churn.csv --dry-run
+```
 
----
+#### 2. Normal Run with Default Settings
+Executes the full pipeline using 5-fold cross validation. All artifacts (comparison tables, precision-recall plots, calibration charts, permutation importance plots, and the saved best model) will be written to the default `./output` directory.
 
-## License
+```bash
+python compare_models.py --data-path data/telecom_churn.csv
+```
 
-This repository is provided for educational use only. See [LICENSE](LICENSE) for terms.
+#### 3. Custom Run 
+Run the pipeline pointing to a different output directory, using a custom random seed and 10 folds for cross validation:
 
-You may clone and modify this repository for personal learning and practice, and reference code you wrote here in your professional portfolio. Redistribution outside this course is not permitted.
+```bash
+python compare_models.py --data-path data/telecom_churn.csv --output-dir my_custom_results --n-folds 10 --random-seed 123
+```
+
+## Outputs
+
+When executed normally, the script produces the following artifacts in your configured `--output-dir`:
+- `comparison_table.csv`: Mean and standard deviations for all evaluated metrics across folds for each model.
+- `pr_curves.png`: Precision-Recall curves comparing the top 3 models.
+- `calibration.png`: Calibration curves for the top 3 models.
+- `permutation_importance.png`: Feature importance chart across the top 3 models.
+- `threshold_sweep.png`: Threshold optimization visualization.
+- `experiment_log.csv`: A timestamped record of the model execution parameters.
+- `best_model.joblib`: The serialized model with the highest PR-AUC.
+- `tree_vs_linear_disagreement.md`: Sample analysis identifying where random forest and logistic regression predictions heavily diverged.
